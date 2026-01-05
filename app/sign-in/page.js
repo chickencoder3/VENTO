@@ -17,6 +17,8 @@ const fadeUp = {
   },
 };
 
+const apiBase = (path) => path;
+
 export default function LoginClient() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -30,7 +32,7 @@ export default function LoginClient() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/sign-in", {
+      const res = await fetch(apiBase("/api/auth/sign-in"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
@@ -55,7 +57,7 @@ export default function LoginClient() {
     try {
       // Clear any existing sessions/cookies to avoid being auto-signed into previous account
       try {
-        await fetch("/api/auth/sign-out", { method: "POST" }); // clear custom JWT
+        await fetch(apiBase("/api/auth/sign-out"), { method: "POST", credentials: "include" }); // clear custom JWT
       } catch {}
       try {
         await signOut({ redirect: false }); // clear next-auth cookies if any

@@ -45,7 +45,11 @@ export default function ChatRoomPage() {
 
   const socketInitializer = async () => {
     // Connect to Socket.io server
-    socket = io();
+    const socketUrl = process.env.NEXT_PUBLIC_SOCKET_URL || process.env.NEXT_PUBLIC_BACKEND_URL || "";
+    socket = io(socketUrl, {
+      withCredentials: true,
+      transports: ["websocket", "polling"],
+    });
 
     socket.on("connect", () => {
       console.log("✅ Connected to Socket.io server");
@@ -103,9 +107,11 @@ export default function ChatRoomPage() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const apiBase = (path) => path;
+
   const fetchCurrentUser = async () => {
     try {
-      const res = await fetch("/api/user/me");
+      const res = await fetch(apiBase("/api/user/me"), { credentials: "include" });
       const data = await res.json();
       if (res.ok) {
         setCurrentUsername(data.user.username);
@@ -117,7 +123,7 @@ export default function ChatRoomPage() {
 
   const fetchChatroomDetails = async () => {
     try {
-      const res = await fetch(`/api/createRoom/${roomId}`);
+      const res = await fetch(apiBase(`/api/createRoom/${roomId}`), { credentials: "include" });
       const data = await res.json();
 
       if (res.ok) {
@@ -134,7 +140,7 @@ export default function ChatRoomPage() {
 
   const fetchMessages = async () => {
     try {
-      const res = await fetch(`/api/messages/${roomId}`);
+      const res = await fetch(apiBase(`/api/messages/${roomId}`), { credentials: "include" });
       const data = await res.json();
 
       if (res.ok) {
@@ -160,7 +166,7 @@ export default function ChatRoomPage() {
 
     try {
       // Save to database
-      const res = await fetch("/api/messages/send", {
+      const res = await fetch(apiBase("/api/messages/send"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

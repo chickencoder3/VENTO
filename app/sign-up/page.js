@@ -16,6 +16,8 @@ const fadeUp = {
   },
 };
 
+const apiBase = (path) => path;
+
 export default function SignupClient() {
   const router = useRouter();
   const [formData, setFormData] = useState({
@@ -48,7 +50,7 @@ export default function SignupClient() {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/auth/sign-up", {
+      const res = await fetch(apiBase("/api/auth/sign-up"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

@@ -8,6 +8,8 @@ import Button from "../../components/ui/Button";
 import Card from "../../components/ui/Card";
 import { motion } from "framer-motion";
 
+const apiBase = (path) => path;
+
 export default function DashboardPage() {
   const router = useRouter();
   const [user, setUser] = useState(null);
@@ -32,7 +34,7 @@ export default function DashboardPage() {
 
   const fetchUserData = async () => {
     try {
-      const res = await fetch("/api/user/me");
+      const res = await fetch(apiBase("/api/user/me"), { credentials: "include" });
       if (res.ok) {
         const data = await res.json();
         setUser(data.user);
@@ -46,7 +48,7 @@ export default function DashboardPage() {
 
   const fetchNearbyChatrooms = async () => {
     try {
-      const res = await fetch("/api/createRoom/nearby", {
+      const res = await fetch(apiBase("/api/createRoom/nearby"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -85,7 +87,7 @@ export default function DashboardPage() {
   };
 
   const handleLogout = async () => {
-    await fetch("/api/auth/sign-out", { method: "POST" });
+    await fetch(apiBase("/api/auth/sign-out"), { method: "POST", credentials: "include" });
     router.push("/sign-in");
   };
 
@@ -96,7 +98,7 @@ export default function DashboardPage() {
     }
 
     try {
-      const res = await fetch(`/api/createRoom/${roomId}/join`, {
+      const res = await fetch(apiBase(`/api/createRoom/${roomId}/join`), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -308,7 +310,7 @@ function CreateChatroomModal({ location, onClose, onCreated }) {
     setError("");
 
     try {
-      const res = await fetch("/api/createRoom/create", {
+      const res = await fetch(apiBase("/api/createRoom/create"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

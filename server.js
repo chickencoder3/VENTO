@@ -4,8 +4,8 @@ import { parse } from "url";
 import next from "next";
 
 const dev = process.env.NODE_ENV !== "production";
-const hostname = "localhost";
-const port = 3000;
+const hostname = "0.0.0.0";
+const port = parseInt(process.env.PORT || "3000", 10);
 
 // Create Next.js app
 const app = next({ dev, hostname, port });
@@ -24,11 +24,15 @@ app.prepare().then(() => {
   });
 
   // Create Socket.io server
+  const allowedOrigins = (process.env.SOCKET_IO_CORS_ORIGIN || "http://localhost:3000")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
   const io = new Server(httpServer, {
     cors: {
-      origin: process.env.NODE_ENV === "production" 
-        ? false 
-        : ["http://localhost:3000"],
+      origin: allowedOrigins,
+      credentials: true,
       methods: ["GET", "POST"],
     },
   });
@@ -111,7 +115,7 @@ app.prepare().then(() => {
       console.error(err);
       process.exit(1);
     })
-    .listen(port, () => {
+    .listen(port, hostname, () => {
       console.log(`> Ready on http://${hostname}:${port}`);
     });
 });
